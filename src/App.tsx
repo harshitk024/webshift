@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
+
 import { Footer } from './components/Footer'
 import { Navbar } from './components/Navbar'
 import { WhatsAppButton } from './components/WhatsAppButton'
@@ -11,18 +12,29 @@ import { ProjectPage } from './pages/ProjectPage'
 import { ServicesPage } from './pages/ServicesPage'
 import { WorkPage } from './pages/WorkPage'
 
+const AdminApp = lazy(() => import('./admin/AdminApp'))
+import { trackPageview, installClickTracking } from './analytics'
+
 function ScrollToTop() {
   const { pathname } = useLocation()
+  useEffect(() => { installClickTracking() }, [])
   useEffect(() => {
     window.scrollTo(0, 0)
+    trackPageview(pathname)
   }, [pathname])
   return null
 }
 
-export default function App() {
+function Shell() {
+  const { pathname } = useLocation()
+  if (pathname.startsWith('/admin')) {
+    return (
+      <Suspense fallback={null}>
+        <AdminApp />
+      </Suspense>
+    )
+  }
   return (
-    <BrowserRouter>
-      <ScrollToTop />
       <div className="min-h-screen bg-graphite text-foam">
         <a
           href="#content"
@@ -45,6 +57,14 @@ export default function App() {
         <Footer />
         <WhatsAppButton />
       </div>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <Shell />
     </BrowserRouter>
   )
 }

@@ -126,7 +126,7 @@ function Analytics(){
 
 export default function InsightsModule() {
   return (
-    <div className="space-y-8">
+    <div className="w-full min-w-0 max-w-full space-y-8 overflow-x-hidden [&_*]:min-w-0">
       <div>
         <h1 className="font-display text-3xl font-bold"><GradientText>Insights</GradientText></h1>
         <p className="mt-1 neu-muted">Live visitors, clicks, link clicks and heatmap — plus complete website overview.</p>
@@ -155,7 +155,7 @@ export default function InsightsModule() {
         </div>
       </section>
 
-      <section data-reveal className="neu overflow-x-auto p-2">
+      <section data-reveal className="neu max-w-full overflow-x-auto p-2">
         <h2 className="p-4 pb-0 font-display text-lg font-semibold">All pages</h2>
         <table className="w-full text-left text-sm">
           <thead><tr className="neu-muted"><th className="p-4">Page</th><th className="p-4">URL</th><th className="p-4">Purpose</th></tr></thead>

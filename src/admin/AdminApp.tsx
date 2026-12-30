@@ -44,8 +44,8 @@ export default function AdminApp() {
   }
 
   return (
-    <div className="neu-bg min-h-screen lg:flex">
-      <aside className="p-5 lg:min-h-screen lg:w-72 lg:p-7">
+    <div className="neu-bg min-h-screen w-full max-w-[100vw] overflow-x-hidden lg:flex">
+      <aside className="w-full min-w-0 p-5 lg:min-h-screen lg:w-72 lg:shrink-0 lg:p-7">
         <div className="neu px-5 py-4"><p className="font-display text-xl font-bold">webshift <span className="neu-muted">admin</span></p><p className="neu-muted text-xs">Website control panel</p></div>
         <nav className="mt-6 flex gap-2 overflow-x-auto lg:flex-col">
           {adminModules.map((m) => {
@@ -71,7 +71,7 @@ export default function AdminApp() {
           </button>
         </div>
       </aside>
-      <main ref={mainRef} className="flex-1 p-5 lg:p-10">{Active ? <Active /> : null}</main>
+      <main ref={mainRef} className="min-w-0 flex-1 overflow-x-hidden p-5 lg:p-10">{Active ? <Active /> : null}</main>
     </div>
   )
 }

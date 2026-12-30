@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Footer } from './components/Footer'
 import { Navbar } from './components/Navbar'
 import { WhatsAppButton } from './components/WhatsAppButton'
+import { ChatBot } from './components/ChatBot'
 import { AboutPage } from './pages/AboutPage'
 import { ContactPage } from './pages/ContactPage'
 import { HomePage } from './pages/HomePage'
@@ -56,6 +57,7 @@ function Shell() {
         </main>
         <Footer />
         <WhatsAppButton />
+        <ChatBot />
       </div>
   )
 }

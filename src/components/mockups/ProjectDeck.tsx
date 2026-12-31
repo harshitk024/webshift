@@ -212,12 +212,7 @@ export default function ProjectDeck() {
 
                 {/* top row */}
                 <div className="absolute inset-x-4 top-4 flex items-center justify-between">
-                  <span className="text-[10px] font-semibold tracking-[0.18em] text-white/90 [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">
-                    WEBSHIFT®
-                  </span>
-                  <span className="rounded-full border border-white/25 bg-black/35 px-2.5 py-1 text-[10px] font-medium text-white">
-                    {s.category}
-                  </span>
+            
                 </div>
 
                 {/* bottom copy */}

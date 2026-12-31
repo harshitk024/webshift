@@ -1,47 +1,134 @@
+
 @import 'tailwindcss';
 
 @theme {
   --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-  --color-graphite: #111820;
-  --color-graphite-raised: #1a222c;
-  --color-ink-line: #2a333d;
+  /* Core brand surfaces */
+  --color-graphite: #000000;
+  --color-graphite-raised: #111118;
+  --color-ink-line: #252532;
   --color-paper: #f5f4ef;
   --color-paper-deep: #e8e6de;
   --color-mist: #8b9299;
   --color-foam: #f7f8f6;
 
-  /* Brand accent, taken from the logo */
+  /* Webshift brand accents */
   --color-brand-sky: #8fd3fb;
   --color-brand-sky-deep: #6bbcf0;
   --color-brand-violet: #9171f8;
 
-  /* Old names kept as aliases so existing classes (bg-lime, text-lime) still work */
+  /* Backward-compatible aliases */
   --color-lime: var(--color-brand-sky);
   --color-lime-deep: var(--color-brand-sky-deep);
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ========================================
+   GLOBAL BASE
+======================================== */
+
+/* Base document */
 html {
-  scroll-behavior: smooth;
+  min-height: 100%;
+  background: #000;
 }
 
 body {
   margin: 0;
-  background: var(--color-graphite);
+  min-height: 100vh;
+  background: #000000;
+
   color: var(--color-foam);
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.65;
+
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
+
+/* One continuous Webshift background */
+.site-shell {
+  min-height: 100vh;
+  background-color: #000000;
+
+  background-image:
+    /* Fine grid */
+    linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px
+    ),
+
+    /* Violet lighting — top right */
+    radial-gradient(
+      ellipse 90% 75% at 85% 0%,
+      rgba(79, 70, 229, 0.20) 0%,
+      rgba(105, 75, 220, 0.10) 40%,
+      transparent 75%
+    ),
+
+    /* Blue lighting — bottom left */
+    radial-gradient(
+      ellipse 85% 75% at 0% 100%,
+      rgba(37, 99, 235, 0.20) 0%,
+      rgba(0, 145, 210, 0.09) 40%,
+      transparent 75%
+    ),
+
+    /* Central ambient purple */
+    radial-gradient(
+      ellipse 65% 55% at 65% 50%,
+      rgba(115, 65, 165, 0.10) 0%,
+      transparent 75%
+    );
+
+  background-size:
+    56px 56px,
+    56px 56px,
+    auto,
+    auto,
+    auto;
+
+  background-position:
+    0 0,
+    0 0,
+    center,
+    center,
+    center;
+
+  background-repeat:
+    repeat,
+    repeat,
+    no-repeat,
+    no-repeat,
+    no-repeat;
+
+  background-attachment: fixed;
+}
+/* Keep the React application transparent */
+#root {
+  min-height: 100vh;
+  background: transparent;
+}
+
+
+/* ========================================
+   SELECTION & ACCESSIBILITY
+======================================== */
+
 ::selection {
   background: var(--color-brand-sky);
-  color: var(--color-graphite);
+  color: #000000;
 }
 
 :focus-visible {
@@ -53,20 +140,42 @@ body {
   outline-color: var(--color-graphite);
 }
 
-/* Logo gradient utilities */
+/* ========================================
+   BRAND GRADIENT UTILITIES
+======================================== */
+
 .text-brand-gradient {
-  background-image: linear-gradient(90deg, #8fd3fb 0%, #8aa4fa 50%, #9171f8 100%);
+  background-image: linear-gradient(
+    120deg,
+    #7dd3fc 0%,
+    #818cf8 55%,
+    #a78bfa 100%
+  );
+
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .bg-brand-gradient {
-  background-image: linear-gradient(90deg, #8fd3fb 0%, #8aa4fa 50%, #9171f8 100%);
+  background-image: linear-gradient(
+    120deg,
+    #7dd3fc 0%,
+    #818cf8 55%,
+    #a78bfa 100%
+  );
 }
 
+/* Tailwind v4 utilities */
 @utility text-brand-gradient {
-  background-image: linear-gradient(120deg, #7dd3fc 0%, #818cf8 55%, #a78bfa 100%);
+  background-image: linear-gradient(
+    120deg,
+    #7dd3fc 0%,
+    #818cf8 55%,
+    #a78bfa 100%
+  );
+
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -74,23 +183,17 @@ body {
 }
 
 @utility bg-brand-gradient {
-  background-image: linear-gradient(120deg, #7dd3fc 0%, #818cf8 55%, #a78bfa 100%);
+  background-image: linear-gradient(
+    120deg,
+    #7dd3fc 0%,
+    #818cf8 55%,
+    #a78bfa 100%
+  );
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+/* ========================================
+   EARTH ANIMATION
+======================================== */
 
 @keyframes earth-spin {
   from {
@@ -107,7 +210,24 @@ body {
   animation: earth-spin 30s linear infinite;
 }
 
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
   .earth-spin {
     animation: none;
   }

@@ -3,11 +3,13 @@ import { BrowserChrome, PhoneChrome } from './BrowserChrome'
 import { useEffect, useRef, useState } from 'react'
 
 /**
- * Performance notes
- * - A screenshot (previewImage) is always preferred: it is instant and free to render.
- * - With no screenshot, a lightweight styled placeholder is shown instead of a live site.
- * - The real website only loads in an iframe while the visitor hovers the desktop preview,
- *   and it is removed again when they leave. Nothing heavy runs while scrolling.
+ * Project preview strategy:
+ * - Use screenshots whenever available.
+ * - Prioritize the first project's desktop screenshot.
+ * - Lazy-load the remaining screenshots.
+ * - Show a branded placeholder if an image fails or is unavailable.
+ * - Load a live website only when no screenshot exists and the preview is hovered.
+ * - Never load a live website inside the mobile mockup.
  */
 
 function Placeholder({
@@ -27,6 +29,7 @@ function Placeholder({
         background: `linear-gradient(145deg, ${project.ink} 0%, ${project.ink} 50%, ${project.accent}66 150%)`,
       }}
     >
+      {/* Project accent glow */}
       <div
         aria-hidden="true"
         className="absolute -right-[15%] -top-[25%] aspect-square w-[70%] rounded-full opacity-50"
@@ -34,17 +37,19 @@ function Placeholder({
           background: `radial-gradient(closest-side, ${project.accent}, transparent)`,
         }}
       />
+
       <p
         className="relative font-medium uppercase"
         style={{
           color: project.paper,
-          opacity: 0.6,
+          opacity: 0.7,
           fontSize: compact ? '5cqw' : '1.3cqw',
           letterSpacing: '0.18em',
         }}
       >
         {project.industry}
       </p>
+
       <p
         className="relative font-display font-semibold leading-[1.02] tracking-tight"
         style={{
@@ -55,6 +60,7 @@ function Placeholder({
       >
         {project.name}
       </p>
+
       {hint && !compact && (
         <p
           className="relative rounded-full border border-white/15 bg-white/10 px-[1.4cqw] py-[0.6cqw] font-medium"
@@ -81,6 +87,7 @@ function ScaledFrame({
   height,
   live = false,
   compact = false,
+  priority = false,
 }: {
   project: Project
   src: string
@@ -90,46 +97,67 @@ function ScaledFrame({
   height: number
   live?: boolean
   compact?: boolean
+  priority?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
+
   const [scale, setScale] = useState(0)
   const [loaded, setLoaded] = useState(false)
+  const [imageFailed, setImageFailed] = useState(false)
 
+  // Track the available frame width for responsive iframe scaling.
   useEffect(() => {
     const el = ref.current
     if (!el) return
+
     const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return
       setScale(entry.contentRect.width / width)
     })
+
     observer.observe(el)
+
     return () => observer.disconnect()
   }, [width])
 
-  // forget the loaded state once the iframe is removed
+  // Reset image error state when the project preview changes.
   useEffect(() => {
-    if (!live) setLoaded(false)
+    setImageFailed(false)
+  }, [image, project.slug])
+
+  // Reset iframe loading state when it is removed.
+  useEffect(() => {
+    if (!live) {
+      setLoaded(false)
+    }
   }, [live])
 
-  const showIframe = !image && live && scale > 0
+  const hasImage = Boolean(image) && !imageFailed
+  const showIframe = !hasImage && live && scale > 0
 
   return (
     <div
       ref={ref}
       className="relative w-full overflow-hidden"
       style={{
-        // with a screenshot the frame takes the image's own height (no empty space);
-        // without one it keeps a fixed ratio for the placeholder / live preview
-        ...(image ? {} : { aspectRatio: `${width} / ${height}` }),
+        ...(image
+          ? {}
+          : { aspectRatio: `${width} / ${height}` }),
         containerType: 'inline-size',
         background: project.ink,
       }}
     >
-      {image ? (
+      {/* Screenshot or branded fallback */}
+      {image && !imageFailed ? (
         <img
           src={image}
           alt={title}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={
+            priority && !compact ? 'high' : 'auto'
+          }
           decoding="async"
+          onError={() => setImageFailed(true)}
           className="block h-auto w-full select-none"
           draggable={false}
         />
@@ -137,10 +165,15 @@ function ScaledFrame({
         <Placeholder
           project={project}
           compact={compact}
-          hint={live ? 'Loading live preview…' : 'Hover for live preview'}
+          hint={
+            live
+              ? 'Loading live preview…'
+              : 'Hover for live preview'
+          }
         />
       )}
 
+      {/* Live preview fallback */}
       {showIframe && (
         <iframe
           src={src}
@@ -149,6 +182,7 @@ function ScaledFrame({
           aria-hidden="true"
           sandbox="allow-scripts allow-same-origin"
           referrerPolicy="no-referrer"
+          loading="eager"
           onLoad={() => setLoaded(true)}
           className={`pointer-events-none absolute left-0 top-0 border-0 transition-opacity duration-500 ${
             loaded ? 'opacity-100' : 'opacity-0'
@@ -173,26 +207,33 @@ export function ProjectStage({
   priority?: boolean
 }) {
   const host = new URL(project.liveUrl).host
+
   const [live, setLive] = useState(false)
   const timer = useRef<number | undefined>(undefined)
 
-  // small delay so scrolling the mouse past a preview doesn't start loading a site
+  // Avoid starting a live preview when someone simply moves
+  // the mouse across the project section.
   const start = () => {
     window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setLive(true), 350)
+
+    timer.current = window.setTimeout(() => {
+      setLive(true)
+    }, 350)
   }
+
   const stop = () => {
     window.clearTimeout(timer.current)
     setLive(false)
   }
 
-  useEffect(() => () => window.clearTimeout(timer.current), [])
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(timer.current)
+    }
+  }, [])
 
-  const desktopImage = project.previewImage || undefined
-  // no fallback to the desktop shot: a desktop screenshot squeezed into a phone looks wrong
-  const mobileImage =
-    (project as Project & { previewImageMobile?: string }).previewImageMobile ||
-    undefined
+  const desktopImage = project.previewImage
+  const mobileImage = project.previewImageMobile
 
   return (
     <div
@@ -203,27 +244,36 @@ export function ProjectStage({
       onFocus={start}
       onBlur={stop}
     >
-      <BrowserChrome url={host} className="relative z-10">
+      {/* Desktop browser preview */}
+      <BrowserChrome
+        url={host}
+        className="relative z-10"
+      >
         <ScaledFrame
           project={project}
           src={project.liveUrl}
-          title={`${project.name} website`}
+          title={`${project.name} desktop website preview`}
           image={desktopImage}
           width={1280}
           height={800}
           live={live}
+          priority={priority}
         />
       </BrowserChrome>
-      <PhoneChrome className="absolute -right-3 bottom-[-8%] z-20 w-[28%] min-w-16 sm:-right-6 sm:w-[30%]">
-        {/* the phone frame never runs a live site: half the load, same look */}
+
+      {/* Mobile device preview */}
+      <PhoneChrome
+        className="absolute -right-3 bottom-[-8%] z-20 w-[28%] min-w-16 sm:-right-6 sm:w-[30%]"
+      >
         <ScaledFrame
           project={project}
           src={project.liveUrl}
-          title={`${project.name} mobile website`}
+          title={`${project.name} mobile website preview`}
           image={mobileImage}
           width={390}
           height={844}
           compact
+          priority={priority}
         />
       </PhoneChrome>
     </div>
